@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Price Predictor</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+        }
+        select, input, button {
+            padding: 8px;
+            margin: 8px;
+            width: 250px;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Car Price Prediction</h2>
+
+<form id="predictForm">
+
+    <label>Company</label><br>
+<select id="company" name="companies" required>
+
+    <option value="">Select company</option>
+
+    <option value="Tata">Tata</option>
+    <option value="Toyota">Toyota</option>
+    <option value="Hyundai">Hyundai</option>
+    <option value="Mahindra">Mahindra</option>
+    <option value="Maruti">Maruti</option>
+    <option value="Chevrolet">Chevrolet</option>
+    <option value="Honda">Honda</option>
+    <option value="Mercedes">Mercedes</option>
+    <option value="Skoda">Skoda</option>
+
+</select><br>
+
+    <label>Car Model</label><br>
+<select id="model" name="car_models" required>
+
+    <option value="">Select Model</option>
+
+    <option value="Hyundai Santro Xing">Hyundai Santro Xing</option>
+    <option value="Mahindra Jeep CL550">Mahindra Jeep CL550</option>
+    <option value="Ford Figo">Ford Figo</option>
+    <option value="Audi A8">Audi A8</option>
+    <option value="BMW 3 Series">BMW 3 Series</option>
+    <option value="Toyota Fortuner">Toyota Fortuner</option>
+
+</select><br>
+
+    <label>Year</label><br>
+<select id="year" name="year" required>
+
+    <option value="">Select Year</option>
+
+    <option value="2005">2005</option>
+    <option value="2006">2006</option>
+    <option value="2007">2007</option>
+    <option value="2008">2008</option>
+    <option value="2010">2010</option>
+    <option value="2011">2011</option>
+    <option value="2012">2012</option>
+    <option value="2013">2013</option>
+    <option value="2014">2014</option>
+    <option value="2015">2015</option>
+    <option value="2016">2016</option>
+
+</select><br>
+    
+<label>Fuel Type</label><br>
+<select id="fuel" name="fuel_type" required>
+
+    <option value="">Select Fuel</option>
+
+    <option value="Petrol">Petrol</option>
+    <option value="Diesel">Diesel</option>
+
+</select><br>
+
+    <label>Kilometers Driven</label><br>
+    <input type="number" name="kilo_driven" required><br>
+
+    <button type="submit">Predict Price</button>
+
+</form>
+
+<div id="result"></div>
+
+<script>
+document.getElementById("company").addEventListener("change", function(){
+    let company = encodeURIComponent(this.value);
+
+    fetch(`/get_models/${company}`)
+    .then(res => res.json())
+    .then(data => {
+        let model = document.getElementById("model");
+        model.innerHTML = '<option value="">Select Model</option>';
+
+        data.forEach(m => {
+            model.innerHTML += `<option value="${m}">${m}</option>`;
+        });
+
+        document.getElementById("year").innerHTML = '<option>Select Year</option>';
+        document.getElementById("fuel").innerHTML = '<option>Select Fuel</option>';
+    });
+});
+
+
+// ---------- MODEL → YEAR ----------
+document.getElementById("model").addEventListener("change", function(){
+    let company = encodeURIComponent(document.getElementById("company").value);
+    let model = encodeURIComponent(this.value);
+
+    fetch(`/get_years/${company}/${model}`)
+    .then(res => res.json())
+    .then(data => {
+        let year = document.getElementById("year");
+        year.innerHTML = '<option value="">Select Year</option>';
+
+        data.forEach(y => {
+            year.innerHTML += `<option value="${y}">${y}</option>`;
+        });
+    });
+});
+
+
+// ---------- YEAR → FUEL ----------
+document.getElementById("year").addEventListener("change", function(){
+    let company = encodeURIComponent(document.getElementById("company").value);
+    let model = encodeURIComponent(document.getElementById("model").value);
+    let year = encodeURIComponent(this.value);
+
+    fetch(`/get_fuels/${company}/${model}/${year}`)
+    .then(res => res.json())
+    .then(data => {
+        let fuel = document.getElementById("fuel");
+        fuel.innerHTML = '<option value="">Select Fuel</option>';
+
+        data.forEach(f => {
+            fuel.innerHTML += `<option value="${f}">${f}</option>`;
+        });
+    });
+});
+
+</script>
+
+</body>
+</html>
